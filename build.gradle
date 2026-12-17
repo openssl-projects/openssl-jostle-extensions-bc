@@ -33,12 +33,24 @@ def jostleClassifier = { ->
 
 repositories {
     mavenCentral()
+    // Central's snapshot repository, for a trial against an unpublished jostle; nothing else resolves from it.
+    maven {
+        url = 'https://central.sonatype.com/repository/maven-snapshots/'
+        mavenContent {
+            snapshotsOnly()
+        }
+        content {
+            includeGroup 'org.openssl.jostle'
+        }
+    }
 }
 
 configurations {
     jostleProvider {
         canBeConsumed = false
         transitive = false
+        // A snapshot is checked against the repository on every build, so a cached older one is never used.
+        resolutionStrategy.cacheChangingModulesFor 0, 'seconds'
     }
 }
 
@@ -55,6 +67,20 @@ if (localJostleJar && !file(localJostleJar).isFile())
 }
 def jostleJarFile = localJostleJar ? file(localJostleJar) : configurations.jostleProvider.singleFile
 def jostleJar = { -> jostleJarFile }
+
+// Prints the provider jar this build uses, so CI can check which jostle it is about to test. For a
+// snapshot the component id names the timestamped build, which the cached file name does not.
+tasks.register('printJostleJar') {
+    doLast {
+        if (!localJostleJar)
+        {
+            configurations.jostleProvider.incoming.artifacts.artifacts.each { a ->
+                println "jostleBuild=${a.id.componentIdentifier.displayName}"
+            }
+        }
+        println "jostleJar=${jostleJarFile}"
+    }
+}
 
 // Derive an OSGi-legal bundle version from the project version (mirrors bc-java):
 // snapshots extend to a fourth, time-based qualifier (days since epoch).
