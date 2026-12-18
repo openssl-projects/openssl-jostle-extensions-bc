@@ -1,3 +1,13 @@
+# Release 1.87.1
+
+- Built and tested against the OpenSSL Jostle provider 0.4.0. The POMs declare
+  `org.openssl.jostle:openssl-jostle:0.4.0` with type `pom`, so a consumer adds
+  `org.openssl.jostle:openssl-jostle:0.4.0:aarch64` or `:0.4.0:x86_64`. The provider's own changes
+  are listed in the OpenSSL Jostle 0.4.0 release notes.
+- The library code is the same as in 1.87.0.
+- Tested against `JSL`, and `JSLFIPS` with the OpenSSL 3.5.10 and 3.1.2 FIPS modules. The 3.5.9
+  module is no longer tested.
+
 # Release 1.87.0
 
 - Rebuilt from bc-java 1.87 (tag `r1rv87`). This brings in the RFC 9980 post-quantum OpenPGP
